@@ -171,7 +171,7 @@ function L.RefreshWindow()
   local share, text, double = L.Pyre.Status()
   win.pyre:Set(share or 0)
   win.pyreText:SetText(text)
-  win.blaze:Grow(share or 1, not win.lit)
+  win.blaze:Grow(share or L.Pyre.Before() and 1 or 0, not win.lit)
   win.lit = true
   win.mineLabel:SetText(double and "Your embers this week, now x2" or "Your embers this week")
   win.mineLabel:SetTextColor(unpack(double and GOLD or DIM))

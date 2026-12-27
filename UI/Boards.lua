@@ -567,8 +567,8 @@ function L.BuildStats(win)
     label:SetPoint("TOP", 0, 0)
     label:SetText(s[1])
     local r = {}
-    r.total = K.Title(f, star and 42 or 22, "CENTER", s[3] + 20)
-    r.total:SetPoint("TOP", 0, star and -14 or -15)
+    r.total = K.Title(f, star and 38 or 22, "CENTER", s[3] + 20)
+    r.total:SetPoint("TOP", 0, star and -18 or -15)
     r.bar = K.Bar(f, s[3], star and 9 or 6, 3)
     r.bar:SetPoint("TOP", 0, star and -62 or -44)
     stats.rows[i] = r

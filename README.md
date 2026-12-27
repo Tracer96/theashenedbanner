@@ -2,7 +2,7 @@
 
 Our guild's own addon for **World of Warcraft: Forever**. Play with the guild, earn embers, collect badges and titles, and climb the leaderboards.
 
-![An achievement popup](docs/popup.jpg)
+![Raising the Banner](docs/hero.jpg)
 
 ## Install it
 
@@ -51,15 +51,13 @@ There are 100 to earn, from your first dungeon together to flawless runs and gui
 
 ## Badges
 
-There are 38 badges in five rarities. Grey ones are still waiting for you. Click a badge you've earned to pin it, and it shows next to your name.
+There are 38 badges in five rarities. Grey ones are still waiting for you. Hover over one to see what it takes. Click a badge you've earned to pin it, and it shows next to your name.
 
 <img src="docs/badges.jpg" width="480" alt="The badges page">
 
 ## Titles
 
 Some badges and achievements come with a title. Pick one on the Titles page and guild chat shows you as **[Methl the Reaper]**. Members with the addon see it in color.
-
-![The titles page](docs/titles.jpg)
 
 ## Your dossier
 
@@ -77,11 +75,25 @@ Need something crafted? Post an order with your materials and tip, and guildmate
 
 ![The work orders page](docs/orders.jpg)
 
-## Records, the Pyre and the Banner
+## Records
 
-- **Records:** the guild's best damage and healing on each boss.
-- **The Pyre:** a monthly goal we all fill by playing together. When we reach it, every ember counts double for 3 days.
-- **Raise the Banner:** click the banner to raise it, with music. If guildmates have the addon, they can raise it with you.
+The guild's best damage and healing on every boss. Right now they're all unclaimed, so go take one.
+
+<img src="docs/records.jpg" width="480" alt="The records page">
+
+## My Stats
+
+Everything you've done under the Banner, and where each ember came from.
+
+<img src="docs/stats.jpg" width="480" alt="The My Stats page">
+
+## The Pyre
+
+A monthly goal we all fill by playing together, starting January 1. The flames beside the banner show how close we are. When we reach it, every ember counts double for 3 days.
+
+## Raise the Banner
+
+Click the banner to raise it, with music. If guildmates have the addon, they can raise it with you.
 
 ## Questions
 
@@ -90,5 +102,3 @@ Need something crafted? Post an order with your materials and tip, and guildmate
 **Someone isn't on the leaderboard.** They need the addon too. Your copies share scores when you're online together.
 
 **Does it post in guild chat?** Yes. Badges, achievements and shoutouts go out as normal guild messages, so everyone can cheer.
-
-*Some pictures are previews with made-up names, and the flame symbols stand in for the game's own icons.*

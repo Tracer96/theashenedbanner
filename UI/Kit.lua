@@ -449,7 +449,7 @@ function K.Blaze(parent, w, h, x, y)
   -- It grows and shrinks smoothly, and flares when something feeds it.
   local size, goal, flare = 1, 1, 0
   function fire:Grow(share, now)
-    goal = 0.42 + 0.58 * math.max(0, math.min(1, share))
+    goal = 0.20 + 0.80 * math.max(0, math.min(1, share))
     if now then size = goal end
   end
   function fire:Flare() flare = 1 end
@@ -457,7 +457,7 @@ function K.Blaze(parent, w, h, x, y)
     local t = GetTime()
     size = size + (goal - size) * math.min(1, elapsed * 0.8)
     flare = math.max(0, flare - elapsed / 2.5)
-    local s = math.min(1, size + 0.22 * flare)
+    local s = math.min(1, size + 0.30 * flare)
     if s ~= fire.size then
       fire.size, fire.level = s, 0.45 + 0.55 * s
       fire.now:SetSize(w * (0.86 + 0.14 * s), h * s)

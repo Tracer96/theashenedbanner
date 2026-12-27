@@ -455,12 +455,16 @@ end
 -------------------------------------------------
 -- What to show
 -------------------------------------------------
+-- The month the addon arrives has no goal; the first one starts with the next.
+-- Until then the fire burns high just for show.
+function Y.Before() return not Y.Goal() and DB().since >= Start(Y.Month()) end
+
 -- share of the goal (nil before the first goal), short text, reward running
 function Y.Status()
   if Y.Double() then return 1, "x2 for " .. Y.Left(), true end
   local goal = Y.Goal()
   if DB().hit[Y.Month()] then return 1, "Goal reached", false end
-  if not goal then return nil, "The Pyre", false end
+  if not goal then return nil, Y.Before() and "Pyre starts " .. date("%b 1", End(Y.Month()) + 43200) or "The Pyre", false end
   local fuel = math.floor(Y.Fuel())
   return math.min(1, fuel / goal), LeafVE.Kit.Num(fuel) .. " / " .. LeafVE.Kit.Num(goal), false
 end

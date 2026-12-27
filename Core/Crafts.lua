@@ -297,10 +297,25 @@ local cache = {}
 local itemNames = {}
 for _, e in ipairs(Seed.items) do itemNames[e[2]] = e[3] end
 
+-- Names the game hasn't loaded yet arrive a moment later; the page is then
+-- drawn again. Each is asked for once.
+local asked, namesDue = {}, false
+function C.OnItem(id, ok)
+  if Secret(id) or not asked[id] or namesDue or Secret(ok) or not ok then return end
+  namesDue = true
+  C_Timer.After(0.2, function()
+    namesDue = false
+    if LeafVE.RefreshWindow then LeafVE.RefreshWindow() end
+  end)
+end
+
 function C.ItemName(id)
   local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
   if name and not Secret(name) then return name end
-  if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+  if not asked[id] and C_Item and C_Item.RequestLoadItemDataByID then
+    asked[id] = true
+    C_Item.RequestLoadItemDataByID(id)
+  end
   return itemNames[id] or "Item " .. id
 end
 function C.ItemIcon(id) return C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(id) or I .. "INV_Misc_QuestionMark" end
@@ -601,6 +616,7 @@ local events = {
   TRADE_SKILL_LIST_UPDATE = function() scanAt = GetTime() + 0.6 end,
   TRADE_SKILL_DATA_SOURCE_CHANGED = function() scanAt = GetTime() + 0.6 end,
   NEW_RECIPE_LEARNED = C.OnLearned,
+  ITEM_DATA_LOAD_RESULT = C.OnItem,
   SKILL_LINES_CHANGED = function() C.skillAt = C.skillAt or GetTime() + 3 end,
   TRADE_SKILL_ITEM_CRAFTED_RESULT = function(data)
     if type(data) == "table" and not Secret(data.itemID) and data.itemID then LeafVE.Fire("CRAFTED", data.itemID, not Secret(data.quantity) and data.quantity or 1) end
