@@ -1,0 +1,42 @@
+## Interface: 16001
+## Title: |cffd8a24aThe Ashened Banner|r
+## Notes: Guild leaderboard, Ashen Embers and weekly champions for WoW: Forever.
+## Author: The Ashened Banner
+## Version: 20.0.0-alpha42
+## AllowLoadGameType: forever
+## SavedVariables: LeafVE_GlobalDB
+## SavedVariablesPerCharacter: LeafVE_DB
+## IconTexture: Interface\Icons\INV_BannerPVP_02
+## AddonCompartmentFunc: AshenBanner_OnCompartmentClick
+
+Core\ServerClock.lua
+Core\CommQueue.lua
+Core\Main.lua
+Core\Scan.lua
+Core\Combat.lua
+Core\Points.lua
+Core\AchievementData.lua
+Core\Achievements.lua
+Core\Badges.lua
+Core\Extras.lua
+Core\Pyre.lua
+Core\Records.lua
+Core\CraftSeed.lua
+Core\Crafts.lua
+Core\Orders.lua
+Core\Recruit.lua
+Core\Live.lua
+Core\WeeklySync.lua
+UI\Kit.lua
+UI\Raise.lua
+UI\Dossier.lua
+UI\Boards.lua
+UI\Records.lua
+UI\Orders.lua
+UI\Recruit.lua
+UI\Achievements.lua
+UI\Popup.lua
+UI\Test.lua
+UI\Window.lua
+UI\MinimapButton.lua
+Core\Boot.lua
