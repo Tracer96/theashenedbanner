@@ -2,7 +2,7 @@
 ## Title: |cffd8a24aThe Ashened Banner|r
 ## Notes: Guild leaderboard, Ashen Embers and weekly champions for WoW: Forever.
 ## Author: The Ashened Banner
-## Version: 20.0.0-alpha43
+## Version: 20.0.0-alpha44
 ## AllowLoadGameType: forever
 ## SavedVariables: LeafVE_GlobalDB
 ## SavedVariablesPerCharacter: LeafVE_DB

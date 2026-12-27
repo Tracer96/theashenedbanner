@@ -1,7 +1,7 @@
 -- The Ashen Banner (WoW: Forever): shared helpers, saved data, guild roster.
 
 LeafVE = LeafVE or {}
-LeafVE.version = "20.0.0-alpha43"
+LeafVE.version = "20.0.0-alpha44"
 LeafVE.perf = { quiet = false }
 LEAFVE_WEEKLY_LEVEL_BRACKETS = { "10-19", "20-29", "30-39", "40-49", "50-59" }
 
@@ -270,8 +270,7 @@ end
 -------------------------------------------------
 -- Champions and recap text
 -------------------------------------------------
-local PURSE = 5 -- gold for each level-bracket champion
-function LeafVE:GetWeeklyBracketChampionReward() return PURSE end
+function LeafVE:GetWeeklyBracketChampionReward() return 0 end -- glory only, no gold
 
 function LeafVE.Amount(n)
   n = math.floor((tonumber(n) or 0) * 100 + 0.5) / 100
@@ -280,13 +279,13 @@ function LeafVE.Amount(n)
 end
 
 local LINES = {
-  "%s, you led the Level %s bracket this week. %dg is yours.",
-  "%s, you claimed the Level %s bracket. Your %dg champion reward is waiting.",
-  "%s, the Level %s bracket belongs to you this week. Claim your %dg purse.",
+  "%s, you led the Level %s bracket last week. The Banner salutes you.",
+  "%s, you claimed the Level %s bracket. Your name hangs on the Banner all week.",
+  "%s, the Level %s bracket was yours last week. Now defend it.",
 }
 function LeafVE:BuildWeeklyRecapPersonalMessage(e, wk)
   local pick = (tonumber(wk) + string.len(e.name) + tonumber(string.sub(e.bracket, 1, 2))) % #LINES + 1
-  return string.format(LINES[pick], e.name, e.bracket, e.reward)
+  return string.format(LINES[pick], e.name, e.bracket)
 end
 
 function LeafVE:BuildWeeklyTopShinobisText(result)

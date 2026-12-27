@@ -13,7 +13,7 @@ local LIST_ROWS, LIST_H = 15, 35
 -- A page marked true starts a new group.
 local PAGES = {
   { "home", "The Banner", "Champions, leaders and today's embers", I .. "INV_BannerPVP_02" },
-  { "week", "Weekly", "Rise in your bracket. Claim the purse.", I .. "INV_Crown_01", true },
+  { "week", "Weekly", "Rise in your bracket. Claim the crown.", I .. "INV_Crown_01", true },
   { "life", "Lifetime", "The Banner's greatest contributors", I .. "INV_Misc_Book_09" },
   { "records", "Records", "Best damage and healing on every boss", I .. "INV_Sword_27" },
   { "me", "My Stats", "Your record within the Banner", I .. "INV_Misc_Note_01", true },
