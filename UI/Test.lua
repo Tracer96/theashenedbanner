@@ -65,6 +65,13 @@ local EVENTS = {
   { "Raise the Banner", "The whole ceremony", I .. "INV_Misc_Horn_01", function() L.Raise.Go() end },
   { "Embers earned", "The chat line for a boss", I .. "Spell_Fire_Fire", function() Say("+24 Ashen Embers: Edwin VanCleef slain with 4 guildies") end },
   { "Damage record broken", "The chat line everyone gets", I .. "INV_Crown_01", function() Say((L.Me() or "You") .. " set the guild's damage record on Edwin VanCleef: |cffffd70061|r a second.") end },
+  { "Takes the lead", "How it looks with the addon, then without", I .. "INV_Crown_02", function()
+    local other = L.Me() or "You"
+    for _, r in ipairs(L.Live.Rows("week")) do if not r.me then other = r.name break end end
+    L.Extras.PreviewRumor("just knocked " .. other .. " off the top of the Level 10-19 board!")
+  end },
+  { "Guild record", "How it looks with the addon, then without", I .. "INV_Sword_27", function() L.Extras.PreviewRumor("now holds the guild record on Edwin VanCleef: 84 dps!") end },
+  { "Close to a title", "How it looks with the addon, then without", I .. "INV_Misc_Head_Dragon_Black", function() L.Extras.PreviewRumor("is one raid boss away from becoming the Reaper!") end },
   { "New recruit joins", "The welcome line", I .. "INV_Misc_GroupLooking", function() Say("|cffffb347Welcome!|r Test Recruit joined the guild.") end },
 }
 

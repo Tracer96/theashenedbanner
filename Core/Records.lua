@@ -170,9 +170,10 @@ local function Vouch(place, boss, title, kind, name, level, v, at, by)
   claim.v, claim.at = math.min(claim.v, v), math.min(claim.at, at)
   claim.by[by] = 1
   if not claim.ok and Witnesses(claim) >= R.WITNESSES then
+    local held = R.Top(boss, kind)[1]
     claim.ok = true
     local top = R.Top(boss, kind)
-    if top[1] == claim and Now() - claim.at < 86400 then LeafVE.Fire("RECORD", claim, r.boss[boss], place, top[2]) end
+    if top[1] == claim and Now() - claim.at < 86400 then LeafVE.Fire("RECORD", claim, r.boss[boss], place, top[2], held, boss) end
     LeafVE.Fire("RECORDS")
   end
   return claim

@@ -1,7 +1,7 @@
 -- The Ashen Banner (WoW: Forever): shared helpers, saved data, guild roster.
 
 LeafVE = LeafVE or {}
-LeafVE.version = "20.0.0-alpha44"
+LeafVE.version = "20.0.0-alpha45"
 LeafVE.perf = { quiet = false }
 LEAFVE_WEEKLY_LEVEL_BRACKETS = { "10-19", "20-29", "30-39", "40-49", "50-59" }
 

@@ -121,6 +121,7 @@ end
 local ranksAt = 0
 function X.Tick()
   if LeafVE.perf.quiet then return end
+  X.TickRumors()
   local now = GetTime()
   if now >= ranksAt then
     ranksAt = now + 60
@@ -283,9 +284,52 @@ local function IsTitle(who)
   return false
 end
 
+-- Rumors: lines meant to make people without the addon ask what's going on.
+-- Each is a pattern and how members with the addon see it (nil if it doesn't fit).
+local function Gold(s) return "|cffffd700" .. s .. "|r" end
+local function Becoming(text)
+  local bare = string.match(text, "^%S+ (of .+)$") or text
+  for _, t in ipairs(T.LIST) do if t.text == bare then return "|cff" .. t.color .. text .. "|r" end end
+end
+local RUMORS = {
+  { "just knocked (.+) off the top of the Level (%d+%-%d+) board!", function(name, bracket)
+    local m = LeafVE.Member(name)
+    return m and "just knocked " .. Who(m.name) .. " off the top of the " .. Gold("Level " .. bracket) .. " board!"
+  end, true },
+  { "just broke (.+)'s guild record on (.+): ([%d,%.]+ [dh]ps)!", function(name, boss, v)
+    local m = LeafVE.Member(name)
+    return m and "just broke " .. Who(m.name) .. "'s guild record on " .. Gold(boss) .. ": " .. Gold(v) .. "!"
+  end },
+  { "now holds the guild record on (.+): ([%d,%.]+ [dh]ps)!", function(boss, v) return "now holds the guild record on " .. Gold(boss) .. ": " .. Gold(v) .. "!" end },
+  { "now holds (%d+) new guild records in (.+)!", function(n, place) return "now holds " .. Gold(n) .. " new guild records in " .. Gold(place) .. "!" end },
+  { "is one (%l[%l ]*) away from becoming (.+)!", function(unit, title)
+    local t = Becoming(title)
+    return t and "is one " .. unit .. " away from becoming " .. t .. "!"
+  end, true },
+  { "is close to becoming (.+)!", function(title)
+    local t = Becoming(title)
+    return t and "is close to becoming " .. t .. "!"
+  end, true },
+}
+-- Also says whether the line counts toward the guild's daily limit.
+local function ReadRumor(text)
+  for _, r in ipairs(RUMORS) do
+    local by, a, b, c = string.match(" " .. text, "^(.-) " .. r[1] .. "$")
+    if by and IsTitle(string.sub(by, 2)) then
+      local line = r[2](a, b, c)
+      if line then return line, r[3] end
+    end
+  end
+end
+
 -- A posted line as members with the addon see it, or nil if it isn't one.
 function X.ReadNews(text, sender)
   if LeafVE.Secret(text) or LeafVE.Secret(sender) or type(text) ~= "string" or type(sender) ~= "string" then return nil end
+  local rumor = ReadRumor(text)
+  if rumor then
+    local from = LeafVE.Member(sender)
+    return from and Who(from.name) .. " " .. rumor or nil
+  end
   local by, to = string.match(" " .. text, "^(.-) gave (.+) a shoutout!$")
   if by then
     local from, target = LeafVE.Member(sender), LeafVE.Member(to)
@@ -384,6 +428,7 @@ ears:RegisterEvent("CHAT_MSG_GUILD")
 ears:SetScript("OnEvent", function(_, _, text, sender)
   if LeafVE.Secret(text) or type(text) ~= "string" then return end
   echo[text], guildNews[text] = nil, nil
+  if X.ReadNews(text, sender) and select(2, ReadRumor(text)) then X.CountRumor() end
   local line = X.swaps and X.ReadNews(text, sender)
   if line then X.GuildLine(line) end
 end)
@@ -395,6 +440,135 @@ end
 function X.ShoutLine(to)
   if Locked() then return C_Timer.After(10, function() X.ShoutLine(to) end) end
   if IsInGuild() then Say(Mine() .. "gave " .. to .. " a shoutout!") end
+end
+
+-------------------------------------------------
+-- Rumors in guild chat. Each comes from the member it's about, so there is never
+-- more than one of each. One lead change and one title a day for each member, and
+-- six of those a day for the whole guild. Records from one run go out together.
+-------------------------------------------------
+X.RUMORS_A_DAY = 6
+X.LEAD_MIN = 100     -- embers needed before a lead is worth a line
+X.SETTLE = 180       -- seconds after logging in, while scores arrive
+X.RECORD_WAIT = 90   -- seconds after the last record, so a run is one line
+
+local function Day()
+  local e, today = DB(), LeafVE.DayKey()
+  if type(e.rumors) ~= "table" or e.rumors.day ~= today then e.rumors = { day = today, heard = 0 } end
+  return e.rumors
+end
+function X.CountRumor() Day().heard = Day().heard + 1 end
+
+-- Says it once chat allows it. still() is asked again right before.
+local function Rumor(text, still)
+  if not IsInGuild() or still and not still() then return end
+  if Locked() then return C_Timer.After(10, function() Rumor(text, still) end) end
+  Say(Mine() .. text)
+end
+
+-- Who was ahead of me in my bracket, while I've been watching.
+local rival, rivalWeek
+local function CheckLead()
+  local level, wk = UnitLevel("player"), LeafVE.WeekKey()
+  local bracket = LeafVE.Bracket(level)
+  if not bracket then rival = nil return end
+  local mine, top = 0, nil
+  for _, r in ipairs(LeafVE.Live.Rows("week")) do
+    if r.me then mine = r.total elseif not top and LeafVE.Bracket(r.level) == bracket then top = r end
+  end
+  if rivalWeek ~= wk .. bracket then rival, rivalWeek = nil, wk .. bracket end
+  if top and top.total > mine then rival = top.name return end
+  -- Passed: the one who led is right behind me now.
+  if not rival or not top or top.name ~= rival or mine <= top.total or mine < X.LEAD_MIN then return end
+  local beaten, day = rival, Day()
+  rival = nil
+  if day.lead or day.heard >= X.RUMORS_A_DAY then return end
+  day.lead = true
+  Rumor("just knocked " .. beaten .. " off the top of the Level " .. bracket .. " board!")
+end
+
+-- What one more of something is called, by what the title counts.
+local UNITS = { hours = "guild hour", days = "day", streak = "login", raids = "raid night", praise = "shoutout", raises = "banner raising",
+  grew = "level", honor = "honorable kill", raidBosses = "raid boss", clears = "dungeon", wins = "weekly win", bgWins = "battleground win",
+  levelsTogether = "level", mates = "new guildmate", shoutFrom = "shoutout", pupils = "dungeon run" }
+local function CheckTitles()
+  local day, e = Day(), DB()
+  if day.title or day.heard >= X.RUMORS_A_DAY then return end
+  e.teased = type(e.teased) == "table" and e.teased or {}
+  local best, share
+  for _, t in ipairs(T.LIST) do
+    if t.id ~= T.RANK and not (t.ach and t.ach.sum) and not e.teased[t.id] and not T.Earned(t) then
+      local cur, goal = T.Progress(t)
+      cur, goal = math.floor(tonumber(cur) or 0), tonumber(goal) or 0
+      local close = cur < goal and (goal >= 5 and goal - cur == 1 or goal >= 20 and cur / goal >= 0.95)
+      if close and (not best or cur / goal > share) then best, share = { t, goal - cur }, cur / goal end
+    end
+  end
+  if not best then return end
+  local t, left = best[1], best[2]
+  e.teased[t.id], day.title = true, true
+  local def = t.ach or t.badge
+  local unit = UNITS[t.ach and (def.count or def.set) or t.badge and (def.count or def.track.key) or ""]
+  local name = string.sub(t.text, 1, 3) == "of " and (string.match(LeafVE.Me() or "", "^%S+") or "") .. " " .. t.text or t.text
+  Rumor((left == 1 and unit and "is one " .. unit .. " away from" or "is close to") .. " becoming " .. name .. "!",
+    function() return not T.Earned(t) end)
+end
+
+-- My own confirmed records, held until the run has gone quiet.
+-- Several members can pass the old record in one fight, so who held it before
+-- that fight is remembered.
+local broken, brokenAt, holders = {}, nil, {}
+LeafVE.On("RECORD", function(c, boss, place, _, held, id)
+  if not id then return end
+  local h = holders[id .. c.kind] or {}
+  holders[id .. c.kind] = h
+  if held and c.at - held.at > 600 then h.before = held elseif h.now and c.at - h.now.at > 600 then h.before = h.now end
+  h.now = { name = c.name, at = c.at }
+  if not LeafVE.SamePlayer(c.name, LeafVE.Me()) then return end
+  if h.before and h.before.name == c.name then return end -- already mine
+  table.insert(broken, { c = c, boss = boss.name, place = place.name, id = id, old = h.before and h.before.name })
+  brokenAt = GetTime()
+end)
+local function CheckRecords()
+  if not brokenAt or GetTime() - brokenAt < X.RECORD_WAIT then return end
+  local list, seen, place = {}, {}, nil
+  for _, b in ipairs(broken) do
+    -- Somebody else in the same fight may have done better.
+    local top = LeafVE.Records.Top(b.id, b.c.kind)[1]
+    if top and top.name == b.c.name and not seen[b.id .. b.c.kind] then
+      seen[b.id .. b.c.kind] = true
+      table.insert(list, b)
+      place = (place == nil or place == b.place) and b.place or false
+    end
+  end
+  broken, brokenAt = {}, nil
+  local b = list[1]
+  if not b then return end
+  if #list > 1 then
+    return Rumor("now holds " .. #list .. " new guild records in " .. (place or "our dungeons") .. "!")
+  end
+  Rumor((b.old and "just broke " .. b.old .. "'s guild record on " or "now holds the guild record on ") .. b.boss .. ": "
+    .. LeafVE.Kit.Num(math.floor(b.c.v + 0.5)) .. (b.c.kind == "d" and " dps!" or " hps!"))
+end
+
+local rumorAt, settled = 0, nil
+function X.TickRumors()
+  local now = GetTime()
+  if not LeafVE.ready or not IsInGuild() or now < rumorAt then return end
+  rumorAt = now + 15
+  settled = settled or now + X.SETTLE
+  CheckRecords()
+  if now < settled then return end
+  CheckLead()
+  CheckTitles()
+end
+
+-- For the test room: the line as members with the addon see it, and as everyone else does.
+function X.PreviewRumor(text)
+  local me = LeafVE.Me() or "You"
+  local line = ReadRumor(Mine() .. text)
+  X.GuildLine(Who(me) .. " " .. (line or text))
+  X.GuildLine("[" .. me .. "]: " .. Mine() .. text)
 end
 
 -- Clicking one opens it.
